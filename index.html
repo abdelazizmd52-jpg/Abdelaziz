@@ -55,20 +55,20 @@ canvas{width:100%;height:auto;border-radius:10px;display:block;background:var(--
 
 <div class="panel"><canvas id="cv"></canvas></div>
 <button class="go" id="make"></button>
-<div class="panel out gap" id="out" hidden><img id="res" alt=""><p class="hint" id="save"></p></div>
+<div class="panel out gap" id="out" hidden><img id="res" alt=""><button class="go" id="dl" style="margin-top:12px"></button><p class="hint" id="save"></p></div>
 </main>
 <script>
 const S={
-am:{t:"ቲምኔል ሠሪ",lang:"English",fmt:"መጠን",photo:"ፎቶ",text:"ጽሑፍ",c1:"ቀለም 1",c2:"ቀለም 2",c3:"የጽሑፍ ቀለም",side:"የፎቶ ቦታ",make:"ዲዛይኑን አዘጋጅ",save:"ፎቶውን ተጭነህ ያዝና «ምስል አስቀምጥ» ምረጥ።",def:"አዲስ ቪዲዮ!",
+am:{t:"ቲምኔል ሠሪ",lang:"English",fmt:"መጠን",photo:"ፎቶ",text:"ጽሑፍ",c1:"ቀለም 1",c2:"ቀለም 2",c3:"የጽሑፍ ቀለም",side:"የፎቶ ቦታ",make:"ዲዛይኑን አዘጋጅ",save:"አውርድ ካልሠራ ምስሉን ተጭነህ ያዝና «ምስል አስቀምጥ» ምረጥ።",dl:"ምስሉን አውርድ",def:"አዲስ ቪዲዮ!",
 f:["ቲምኔል","ፕሮፋይል","ባነር"],s:["ቀኝ","ግራ"]},
-en:{t:"Thumbnail Maker",lang:"አማርኛ",fmt:"Size",photo:"Photo",text:"Text",c1:"Color 1",c2:"Color 2",c3:"Text color",side:"Photo position",make:"Create design",save:"Press and hold the image, then choose Save image.",def:"NEW VIDEO!",
+en:{t:"Thumbnail Maker",lang:"አማርኛ",fmt:"Size",photo:"Photo",text:"Text",c1:"Color 1",c2:"Color 2",c3:"Text color",side:"Photo position",make:"Create design",save:"If download fails, press and hold the image and choose Save image.",dl:"Download image",def:"NEW VIDEO!",
 f:["Thumbnail","Profile","Banner"],s:["Right","Left"]}};
 const SZ={thumb:[1280,720],profile:[800,800],banner:[2560,1440]},K=["thumb","profile","banner"];
 let L="am",fmt="thumb",right=true,img=null,edited=false;
 const $=i=>document.getElementById(i),cv=$("cv"),g=cv.getContext("2d");
 function seg(id,items,cur,fn){const b=$(id);b.innerHTML="";items.forEach((n,i)=>{const e=document.createElement("button");e.textContent=n;e.setAttribute("aria-pressed",cur(i));e.onclick=()=>{fn(i);ui();draw()};b.appendChild(e)})}
 function ui(){const s=S[L];document.documentElement.lang=L;$("t").textContent=s.t;$("lang").textContent=s.lang;
-$("l-fmt").textContent=s.fmt;$("l-photo").textContent=s.photo;$("l-text").textContent=s.text;$("l-c1").textContent=s.c1;$("l-c2").textContent=s.c2;$("l-c3").textContent=s.c3;$("l-side").textContent=s.side;$("make").textContent=s.make;$("save").textContent=s.save;
+$("l-fmt").textContent=s.fmt;$("l-photo").textContent=s.photo;$("l-text").textContent=s.text;$("l-c1").textContent=s.c1;$("l-c2").textContent=s.c2;$("l-c3").textContent=s.c3;$("l-side").textContent=s.side;$("make").textContent=s.make;$("save").textContent=s.save;$("dl").textContent=s.dl;
 if(!edited)$("text").value=s.def;
 seg("fmt",s.f,i=>K[i]==fmt,i=>fmt=K[i]);seg("side",s.s,i=>(i==0)==right,i=>right=i==0);
 $("sideBox").hidden=fmt=="profile";$("text").parentElement.hidden=fmt=="profile"}
@@ -76,10 +76,10 @@ function cover(im,x,y,w,h){const r=Math.max(w/im.width,h/im.height),dw=im.width*
 function draw(){const [W,H]=SZ[fmt];cv.width=W;cv.height=H;
 const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,$("c1").value);bg.addColorStop(1,$("c2").value);g.fillStyle=bg;g.fillRect(0,0,W,H);
 if(fmt=="profile"){if(img){g.save();g.beginPath();g.arc(W/2,H/2,W/2,0,7);g.clip();cover(img,0,0,W,H);g.restore()}return}
-const R=fmt=="banner"?{x:507,y:508,w:1546,h:423}:{x:0,y:0,w:W,h:H};
-const pad=R.w*.05,pw=R.w*.4,px=right?R.x+R.w-pw:R.x;
-if(img){g.save();g.beginPath();g.rect(px,R.y,pw,R.h);g.clip();cover(img,px,R.y,pw,R.h);g.restore()}
-const tx=right?R.x+pad:R.x+pw+pad,tw=R.w-pw-pad*2,txt=$("text").value.trim();if(!txt)return;
+const B=fmt=="banner",R=B?{x:507,y:508,w:1546,h:423}:{x:0,y:0,w:W,h:H};
+const pad=R.w*.05,pw=B?W*.4:R.w*.4,px=right?W-pw:0;
+if(img){g.save();g.beginPath();g.rect(px,0,pw,H);g.clip();cover(img,px,0,pw,H);g.restore()}
+const L0=B?(right?R.x:pw):(right?0:pw),L1=B?(right?px:R.x+R.w):(right?px:W),tx=L0+pad,tw=L1-L0-pad*2,txt=$("text").value.trim();if(!txt)return;
 const fam='"Noto Sans Ethiopic","Archivo",Impact,sans-serif';let size,lines;
 for(size=R.h*.3;size>16;size-=4){g.font="800 "+size+"px "+fam;lines=wrap(txt,tw);if(lines.length*size*1.15<=R.h*.82&&lines.every(l=>g.measureText(l).width<=tw))break}
 g.textBaseline="middle";g.lineJoin="round";g.lineWidth=size*.14;g.strokeStyle="#000";g.fillStyle=$("c3").value;
@@ -89,6 +89,7 @@ $("lang").onclick=()=>{L=L=="am"?"en":"am";ui();draw()};
 $("text").oninput=()=>{edited=true;draw()};["c1","c2","c3"].forEach(i=>$(i).oninput=draw);
 $("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{img=im;draw()};im.src=r.result};r.readAsDataURL(f)};
 $("make").onclick=()=>{draw();$("res").src=cv.toDataURL("image/png");$("out").hidden=false;$("out").scrollIntoView({behavior:"smooth"})};
+$("dl").onclick=()=>{cv.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="design.png";document.body.appendChild(a);a.click();a.remove()},"image/png")};
 ui();draw();(document.fonts&&document.fonts.ready.then(draw))
 </script>
 </body>
